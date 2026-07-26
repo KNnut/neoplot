@@ -18,12 +18,12 @@ comptime {
     @export(&pluginExec, .{ .name = "exec" });
 }
 
-fn pluginInit() callconv(.c) typst.ReturnType {
+fn pluginInit() callconv(.c) typst.ReturnValue {
     zgp.init("svg");
     return .success;
 }
 
-fn pluginExec(length: usize) callconv(.c) typst.ReturnType {
+fn pluginExec(length: usize) callconv(.c) typst.ReturnValue {
     // Do nothing when length is 0
     if (length == 0) return .success;
 
