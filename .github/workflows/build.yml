@@ -4,7 +4,7 @@ jobs:
   build:
     strategy:
       matrix:
-        optimize: [Debug, ReleaseSafe, ReleaseFast, ReleaseSmall]
+        optimize: [debug, safe, fast, small]
     runs-on: macos-26
     steps:
       - name: Check out repository code

@@ -3,9 +3,13 @@
 #include <sys/types.h>
 #include <wasi/api.h>
 
-// wasi_snapshot_preview1_environ_get
-// wasi_snapshot_preview1_environ_sizes_get
-char *getenv(const char *) {
+int32_t __imported_wasi_snapshot_preview1_environ_get(int32_t, int32_t) {
+    return 0;
+}
+
+int32_t
+__imported_wasi_snapshot_preview1_environ_sizes_get(__wasi_size_t *retptr0, __wasi_size_t *) {
+    *retptr0 = 0;
     return 0;
 }
 
@@ -97,7 +101,7 @@ ssize_t writev(int fildes, const struct iovec *iov, int iovcnt) {
 }
 
 // wasi_snapshot_preview1_poll_oneoff
-int usleep(unsigned long) {
+int nanosleep(const struct timespec *rqtp, struct timespec *rmtp) {
     return 0;
 }
 

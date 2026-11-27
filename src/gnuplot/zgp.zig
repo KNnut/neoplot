@@ -45,6 +45,8 @@ fn initTerminal(term: [:0]const u8) void {
 pub fn init(term: [:0]const u8) void {
     plot.initConstants();
 
+    c.init_named_palettes();
+
     initMemory();
 
     c.sm_palette = std.mem.zeroes(c.t_sm_palette);

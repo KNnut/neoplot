@@ -4,12 +4,13 @@ const cbor = @import("zbor");
 const zgp = @import("zgp");
 const typst = @import("typst.zig");
 const gnuplot = @import("gnuplot.zig");
-const c_allocator = std.heap.c_allocator;
+const Io = std.Io;
 const Allocator = std.mem.Allocator;
+const c_allocator = std.heap.c_allocator;
 
 pub const panic = std.debug.no_panic;
 pub const std_options: std.Options = .{
-    .log_level = @enumFromInt(@intFromEnum(build_options.log_level)),
+    .log_level = @fromBackingInt(@backingInt(build_options.log_level)),
 };
 
 comptime {
@@ -48,7 +49,7 @@ fn bridge(length: usize) !void {
     if (input.code.len == 0) return;
 
     const output = try gnuplot.call(arena, input);
-    var buffer: std.Io.Writer.Allocating = .init(arena);
+    var buffer: Io.Writer.Allocating = .init(arena);
     try output.toCbor(&buffer.writer);
     typst.send(buffer.written());
 }
@@ -58,7 +59,8 @@ fn typstInput(allocator: Allocator, length: usize) !gnuplot.Input {
     defer allocator.free(buf);
     typst.receive(buf);
 
-    const data_item = try cbor.DataItem.new(buf);
-    const input = try cbor.parse(gnuplot.Input, data_item, .{ .allocator = allocator });
+    var reader: Io.Reader = .fixed(buf);
+    const data_item: cbor.DataItem = try .new(&reader);
+    const input = try data_item.decode(gnuplot.Input, .{ .allocator = allocator });
     return input;
 }

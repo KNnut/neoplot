@@ -18,9 +18,10 @@ pub fn packageSubPath(b: *std.Build, namespace: PackageNamespace, sub_path: ?[]c
 pub fn installPackage(b: *std.Build, namespace: PackageNamespace) void {
     inline for (.{ "lib.typ", "neoplot.typ", "utils.typ" }) |filename|
         b.getInstallStep().dependOn(
-            &b.addInstallFile(.{
-                .cwd_relative = b.pathJoin(&.{ "pkg", filename }),
-            }, packageSubPath(b, namespace, &.{filename})).step,
+            &b.addInstallFile(
+                .{ .relative = .{ .base = .build_root, .sub_path = b.pathJoin(&.{ "pkg", filename }) } },
+                packageSubPath(b, namespace, &.{filename}),
+            ).step,
         );
 }
 
@@ -38,8 +39,11 @@ pub fn packPackage(b: *std.Build, namespace: PackageNamespace) *std.Build.Step {
 
     const wf = b.addWriteFiles();
     inline for (.{ "LICENSE", "README.md" }) |filename|
-        _ = wf.addCopyFile(.{ .cwd_relative = filename }, b.pathJoin(&.{ package_root, filename }));
-    _ = wf.addCopyDirectory(.{ .cwd_relative = b.getInstallPath(.prefix, package_root) }, package_root, .{});
+        _ = wf.addCopyFile(
+            .{ .relative = .{ .base = .build_root, .sub_path = filename } },
+            b.pathJoin(&.{ package_root, filename }),
+        );
+    _ = wf.addCopyDirectory(.{ .relative = .{ .base = .install_prefix } }, package_root, .{});
     wf.step.dependOn(b.getInstallStep());
 
     const tar = b.addSystemCommand(&.{ "tar", "cJf", "-", "." });

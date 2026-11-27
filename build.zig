@@ -2,35 +2,13 @@ const std = @import("std");
 const pack = @import("src/build/pack.zig");
 
 pub fn build(b: *std.Build) !void {
-    const strip = b.option(
-        bool,
-        "strip",
-        "Remove debug information",
-    );
+    const strip = b.option(bool, "strip", "Remove debug information");
 
-    const stub_wasi = b.option(
-        bool,
-        "stub-wasi",
-        "Stub WASI functions",
-    ) orelse true;
+    const stub_wasi = b.option(bool, "stub-wasi", "Stub WASI functions") orelse true;
+    const wasm_opt = b.option(bool, "wasm-opt", "Use wasm-opt (in binaryen) to make Asyncify work and optimize the Wasm binary") orelse true;
 
-    const wasm_opt = b.option(
-        bool,
-        "wasm-opt",
-        "Use wasm-opt (in binaryen) to make Asyncify work and optimize the Wasm binary",
-    ) orelse true;
-
-    const log = b.option(
-        std.log.Level,
-        "log",
-        "Log level",
-    ) orelse .err;
-
-    const namespace = b.option(
-        pack.PackageNamespace,
-        "namespace",
-        "Namespace of the Typst package",
-    ) orelse .local;
+    const log = b.option(std.log.Level, "log", "Log level") orelse .err;
+    const namespace = b.option(pack.PackageNamespace, "namespace", "Namespace of the Typst package") orelse .local;
 
     const target = b.resolveTargetQuery(.{
         .cpu_arch = .wasm32,
@@ -52,7 +30,7 @@ pub fn build(b: *std.Build) !void {
     });
 
     const optimize = b.standardOptimizeOption(.{});
-    const is_debug = optimize == .Debug;
+    const is_debug = optimize == .debug;
 
     const exe = b.addExecutable(.{
         .name = "neoplot",
@@ -80,6 +58,9 @@ pub fn build(b: *std.Build) !void {
         .target = target,
         .optimize = optimize,
         .@"wasm-eh" = false,
+        .@"system-command" = false,
+        .pipes = false,
+        .history = false,
     });
 
     const zbor_dep = b.dependency("zbor", .{ .target = target, .optimize = optimize });
@@ -132,7 +113,7 @@ pub fn build(b: *std.Build) !void {
 
     translate_c.addIncludePath(ruby_wasm_runtime_dep.path("src"));
     for (gnuplot.root_module.include_dirs.items) |item|
-        try translate_c.include_dirs.append(item);
+        try translate_c.include_dirs.append(b.allocator, item);
     translate_c.step.dependOn(&gnuplot.step);
 
     const translate_c_mod = translate_c.createModule();
@@ -188,7 +169,7 @@ pub fn build(b: *std.Build) !void {
             "-ocimfs=0",
             "--asyncify",
         });
-        if (optimize == .ReleaseFast)
+        if (optimize == .fast)
             run_wasm_opt.addArgs(&.{
                 "-O4",
                 "--flatten",
@@ -211,10 +192,11 @@ pub fn build(b: *std.Build) !void {
             "asyncify-ignore-indirect",
             // Indirect calls
             "-pa",
-            if (is_debug)
-                "asyncify-addlist@command,set_terminal,execute_at"
-            else
-                "asyncify-addlist@step_through_line,set_command,evaluate_at",
+            switch (optimize) {
+                .debug => "asyncify-addlist@command,set_terminal,execute_at",
+                .small => "asyncify-addlist@step_through_line,set_command,evaluate_at,c.stdlib.qsort",
+                .safe, .fast => "asyncify-addlist@step_through_line,set_command,evaluate_at",
+            },
         });
 
         run_wasm_opt.step.dependOn(&install_exe.step);

@@ -2,17 +2,17 @@
     .name = .neoplot,
     .version = "0.0.5",
     .fingerprint = 0x9a41c626e0641c0f,
-    .minimum_zig_version = "0.16.0",
+    .minimum_zig_version = "0.17.0",
     .minimum_typst_version = "0.14.0",
 
     .dependencies = .{
         .ziguplot = .{
-            .url = "git+https://github.com/KNnut/ziguplot#13c9645c860846e54583659ce106c1269d6cdbce",
-            .hash = "ziguplot-6.1.0-dev+4d53e45-HLJdx0yDAAD1pONZJA181LslQAJiiljkwcmz8eeSoMDk",
+            .url = "git+https://github.com/KNnut/ziguplot#6fbd022dcc1c28d1ae7c446504d61e1280f0f13c",
+            .hash = "ziguplot-6.1.0-dev+65b3034-HLJdx2yJAADUpRPQA1S9aY8paMfa0bmVSicCqMjs3cHa",
         },
         .zbor = .{
-            .url = "git+https://codeberg.org/r4gus/zbor?ref=0.21.2#658c1c0ec607557b52d2e2a42acbfad31058ecee",
-            .hash = "zbor-0.21.2-kr-CoPF7AwAU2EqWqJzgxd1jHhpaaRBK0_c1LCgiwTbn",
+            .url = "git+https://codeberg.org/r4gus/zbor#55c4a6143d407a6e5bd37956241ad9fea1042bd8",
+            .hash = "zbor-1.0.0-alpha-kr-CoGuhBgCXCzIISm-d_gdqbzn3R5Z7HvPyVV56_LAJ",
         },
         .ruby_wasm_runtime = .{
             .path = "deps/ruby_wasm_runtime",

@@ -6,11 +6,15 @@ pub const Output = @This();
 terminal: ?[]const u8,
 print: ?[]const u8,
 
-pub fn toCbor(self: Output, writer: *std.Io.Writer) !void {
-    try cbor.stringify(self, .{
+pub fn cborSettings() cbor.DataItem.Settings {
+    return .{
         .field_settings = &.{
             .{ .name = "terminal", .field_options = .{ .skip = .None } },
             .{ .name = "print", .field_options = .{ .skip = .None } },
         },
-    }, writer);
+    };
+}
+
+pub fn toCbor(self: Output, writer: *std.Io.Writer) !void {
+    try cbor.DataItem.encode(writer, self, .{});
 }
