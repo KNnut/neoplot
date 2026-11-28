@@ -43,7 +43,7 @@ pub fn packPackage(b: *std.Build, namespace: PackageNamespace) *std.Build.Step {
             .{ .relative = .{ .base = .build_root, .sub_path = filename } },
             b.pathJoin(&.{ package_root, filename }),
         );
-    _ = wf.addCopyDirectory(.{ .relative = .{ .base = .install_prefix } }, package_root, .{});
+    _ = wf.addCopyDirectory(.{ .relative = .{ .base = .install_prefix, .sub_path = package_root } }, package_root, .{});
     wf.step.dependOn(b.getInstallStep());
 
     const tar = b.addSystemCommand(&.{ "tar", "cJf", "-", "." });
