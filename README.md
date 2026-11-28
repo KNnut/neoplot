@@ -1,6 +1,6 @@
 # Neoplot
 
-A Typst package to use [gnuplot](http://www.gnuplot.info/) in Typst.
+A package to use [gnuplot](http://www.gnuplot.info/) in Typst.
 
 ## Installation
 
@@ -15,14 +15,14 @@ Additional requirements:
 Just add this line to your Typst document:
 
 ```typ
-#import "@preview/neoplot:0.0.4" as gp
+#import "@preview/neoplot:0.0.5" as gp
 ```
 
 ### Install from Source
 
 Additional requirements:
 
-- [Zig 0.16.0](https://ziglang.org/download/#release-0.16.0)
+- [Zig 0.17.1](https://ziglang.org/download/#releases)
 - wasm-opt (in [Binaryen](https://github.com/WebAssembly/binaryen))
 
 Build and install:
@@ -31,7 +31,7 @@ Build and install:
 # `~/.local/share/typst` on Linux and *BSD
 # `~/Library/Application Support/typst` on macOS
 # `%APPDATA%\typst` on Windows
-zig build -p ~/.local/share/typst -Doptimize=ReleaseFast -Dstrip
+zig build -p ~/.local/share/typst -Doptimize=fast -Dstrip
 ```
 
 Then add this line to your Typst document:
@@ -60,7 +60,7 @@ Execute a gnuplot script:
 
 Read a data file:
 
-```
+```text
 # datafile.dat
 # x  y
   0  0
@@ -88,10 +88,10 @@ or
 #gp.exec(
   // Use a datablock since Typst doesn't support WASI
   "reset; $data <<EOD\n"
-    +
+    + 
     // Load "datafile.dat" using Typst
     read("datafile.dat")
-    + "EOD\n"
+    + "\nEOD\n"
     + "plot $data with lines",
 )
 ```
@@ -102,7 +102,7 @@ A simple example:
 
 ````typ
 // Import neoplot
-#import "@preview/neoplot:0.0.4" as gp
+#import "@preview/neoplot:0.0.5" as gp
 
 #figure(
   gp.exec(
@@ -124,7 +124,7 @@ A complex use case:
 
 ````typ
 // Import neoplot
-#import "@preview/neoplot:0.0.4" as gp
+#import "@preview/neoplot:0.0.5" as gp
 
 // A csv text in Typst
 #let csvdata = ```
@@ -172,7 +172,7 @@ Date,A,B,C
 Work together with Typst math equations:
 
 ````typ
-#import "@preview/neoplot:0.0.4" as gp
+#import "@preview/neoplot:0.0.5" as gp
 
 #figure({
   gp.exec(

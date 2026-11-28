@@ -67,12 +67,13 @@ fn generatePackageToml(b: *std.Build) []const u8 {
         \\entrypoint = "lib.typ"
         \\authors = ["KNnut <@KNnut>"]
         \\license = "BSD-3-Clause"
-        \\description = "Gnuplot in Typst"
+        \\description = "Execute Gnuplot scripts."
         \\repository = "https://github.com/KNnut/neoplot"
         \\keywords = ["gnuplot", "plotting"]
         \\categories = ["visualization", "integration"]
         \\disciplines = ["mathematics"]
         \\compiler = "{s}"
+        \\
     , .{
         @tagName(build_zon.name),
         build_zon.version,
