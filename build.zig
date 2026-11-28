@@ -30,7 +30,6 @@ pub fn build(b: *std.Build) !void {
     });
 
     const optimize = b.standardOptimizeOption(.{});
-    const is_debug = optimize == .debug;
 
     const exe = b.addExecutable(.{
         .name = "neoplot",
@@ -47,7 +46,7 @@ pub fn build(b: *std.Build) !void {
     exe.entry = .disabled;
     exe.rdynamic = true;
     exe.wasi_exec_model = .reactor;
-    if (!is_debug)
+    if (optimize != .debug)
         exe.lto = .full;
 
     const exe_options = b.addOptions();
@@ -120,15 +119,10 @@ pub fn build(b: *std.Build) !void {
     zgp_mod.addImport("c", translate_c_mod);
     exe.root_module.addImport("gp_c", translate_c_mod);
 
-    const install_exe = b.addInstallArtifact(exe, .{
-        .dest_dir = .{ .override = .{
-            .custom = pack.packageSubPath(b, namespace, &.{"bin"}),
-        } },
-    });
-
-    const opt_wasm_step = if (wasm_opt) blk: {
+    if (wasm_opt) {
         // Keep function names for Asyncify lists
         exe.root_module.strip = false;
+
         const run_wasm_opt = b.addSystemCommand(&.{
             "wasm-opt",
             "-n",
@@ -147,7 +141,8 @@ pub fn build(b: *std.Build) !void {
             // Remove DWARF to avoid warnings and the fatal error in binaryen
             "--strip-dwarf",
         });
-        if (strip orelse !is_debug)
+
+        if (strip orelse (optimize != .debug))
             run_wasm_opt.addArgs(&.{
                 "--strip-debug",
                 "--strip-eh",
@@ -156,34 +151,37 @@ pub fn build(b: *std.Build) !void {
             })
         else
             run_wasm_opt.addArg("-g");
-        if (is_debug)
-            // Disable optimization in Debug mode
-            run_wasm_opt.addArg("-O0")
-        else
-            run_wasm_opt.addArgs(&.{
+
+        switch (optimize) {
+            .debug => run_wasm_opt.addArg("-O0"), // Disable optimization in Debug mode
+            .safe, .small, .fast => run_wasm_opt.addArgs(&.{
                 "--gufa",
                 "-Oz",
                 "-Oz",
-            });
+            }),
+        }
+
         run_wasm_opt.addArgs(&.{
             "-ocimfs=0",
             "--asyncify",
         });
-        if (optimize == .fast)
-            run_wasm_opt.addArgs(&.{
+
+        switch (optimize) {
+            .debug => {},
+            .safe, .small => run_wasm_opt.addArgs(&.{
+                "-Oz",
+                "-Oz",
+            }),
+            .fast => run_wasm_opt.addArgs(&.{
                 "-O4",
                 "--flatten",
                 "--rereloop",
                 "-O4",
-            });
-        if (!is_debug)
-            run_wasm_opt.addArgs(&.{
                 "-Oz",
                 "-Oz",
-            });
-        run_wasm_opt.addArtifactArg(exe);
-        run_wasm_opt.addArg("-o");
-        run_wasm_opt.addArtifactArg(exe);
+            }),
+        }
+
         // Asyncify options
         run_wasm_opt.addArgs(&.{
             "-pa",
@@ -199,11 +197,30 @@ pub fn build(b: *std.Build) !void {
             },
         });
 
-        run_wasm_opt.step.dependOn(&install_exe.step);
-        break :blk &run_wasm_opt.step;
-    } else &install_exe.step;
+        run_wasm_opt.addArtifactArg(exe);
+        run_wasm_opt.addArgs(&.{ "-o", "-" });
 
-    b.getInstallStep().dependOn(opt_wasm_step);
+        const bin_name = try std.zig.binNameAlloc(b.allocator, .{
+            .root_name = exe.name,
+            .cpu_arch = target.result.cpu.arch,
+            .os_tag = target.result.os.tag,
+            .ofmt = target.result.ofmt,
+            .abi = target.result.abi,
+            .output_mode = .Exe,
+        });
+        const install_exe = b.addInstallFileWithDir(run_wasm_opt.captureStdOut(.{}), .{
+            .custom = pack.packageSubPath(b, namespace, &.{"bin"}),
+        }, bin_name);
+        b.getInstallStep().dependOn(&install_exe.step);
+    } else {
+        const install_exe = b.addInstallArtifact(exe, .{
+            .dest_dir = .{ .override = .{
+                .custom = pack.packageSubPath(b, namespace, &.{"bin"}),
+            } },
+        });
+        b.getInstallStep().dependOn(&install_exe.step);
+    }
+
     pack.installPackageToml(b, namespace);
     pack.installPackage(b, namespace);
 
