@@ -186,15 +186,6 @@ pub fn build(b: *std.Build) !void {
         run_wasm_opt.addArgs(&.{
             "-pa",
             "asyncify-ignore-imports",
-            "-pa",
-            "asyncify-ignore-indirect",
-            // Indirect calls
-            "-pa",
-            switch (optimize) {
-                .debug => "asyncify-addlist@command,set_terminal,execute_at",
-                .small => "asyncify-addlist@step_through_line,set_command,evaluate_at,c.stdlib.qsort",
-                .safe, .fast => "asyncify-addlist@step_through_line,set_command,evaluate_at",
-            },
         });
 
         run_wasm_opt.addArtifactArg(exe);
