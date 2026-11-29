@@ -4,7 +4,6 @@ const ruby_wasm_runtime = @import("ruby_wasm_runtime");
 
 comptime {
     @export(&bailToCommandLine, .{ .name = "bail_to_command_line", .visibility = .hidden });
-    @export(&restrictPopen, .{ .name = "restrict_popen", .visibility = .hidden });
     @export(&initConstants, .{ .name = "init_constants", .visibility = .hidden });
     @export(&initSession, .{ .name = "init_session", .visibility = .hidden });
 }
@@ -16,10 +15,6 @@ fn bailToCommandLine() callconv(.c) noreturn {
     else
         c._rb_wasm_longjmp(&command_line_env, c.TRUE);
     unreachable;
-}
-
-fn restrictPopen() callconv(.c) void {
-    c.int_error(c.c_token - 1, "This copy of gnuplot does not support popen");
 }
 
 fn initUdv(name: [:0]const u8, re: c.double_t, im: c.double_t) void {
