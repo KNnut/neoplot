@@ -78,6 +78,8 @@ pub fn build(b: *std.Build) !void {
     exe.root_module.addImport("zgp", zgp_mod);
 
     const gnuplot = @import("ziguplot").artifact(ziguplot_dep, .lib);
+    // `fit` fails with ThinLTO
+    gnuplot.lto = exe.lto;
     gnuplot.root_module.linkLibrary(ruby_wasm_runtime_dep.artifact("ruby_wasm_runtime"));
     gnuplot.root_module.addCSourceFile(.{
         .file = b.path("src/gp_stub.c"),
